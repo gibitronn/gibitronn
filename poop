@@ -1,0 +1,96 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Toilet Monster Escape</title>
+<style>
+  body { margin: 0; background: #111; overflow: hidden; }
+  canvas { display: block; margin: auto; background: #222; }
+</style>
+</head>
+<body>
+<canvas id="gameCanvas" width="800" height="500"></canvas>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+// Player
+let player = { x: 100, y: 100, size: 20, speed: 3 };
+
+// Monster
+let monster = { x: 700, y: 400, size: 25, speed: 1.8 };
+
+// Controls
+let keys = {};
+document.addEventListener("keydown", e => keys[e.key.toLowerCase()] = true);
+document.addEventListener("keyup", e => keys[e.key.toLowerCase()] = false);
+
+function update() {
+  // Movement (WASD)
+  if (keys["w"]) player.y -= player.speed;
+  if (keys["s"]) player.y += player.speed;
+  if (keys["a"]) player.x -= player.speed;
+  if (keys["d"]) player.x += player.speed;
+
+  // Keep inside canvas
+  player.x = Math.max(0, Math.min(canvas.width - player.size, player.x));
+  player.y = Math.max(0, Math.min(canvas.height - player.size, player.y));
+
+  // Monster AI (chase player)
+  let dx = player.x - monster.x;
+  let dy = player.y - monster.y;
+  let dist = Math.hypot(dx, dy);
+
+  if (dist > 0) {
+    monster.x += (dx / dist) * monster.speed;
+    monster.y += (dy / dist) * monster.speed;
+  }
+
+  // Collision detection
+  if (
+    player.x < monster.x + monster.size &&
+    player.x + player.size > monster.x &&
+    player.y < monster.y + monster.size &&
+    player.y + player.size > monster.y
+  ) {
+    alert("The toilet monster got you! 🚽");
+    resetGame();
+  }
+}
+
+function resetGame() {
+  player.x = 100;
+  player.y = 100;
+  monster.x = 700;
+  monster.y = 400;
+}
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Player (blue square)
+  ctx.fillStyle = "cyan";
+  ctx.fillRect(player.x, player.y, player.size, player.size);
+
+  // Monster (white square with face)
+  ctx.fillStyle = "white";
+  ctx.fillRect(monster.x, monster.y, monster.size, monster.size);
+
+  ctx.fillStyle = "black";
+  ctx.fillRect(monster.x + 5, monster.y + 5, 5, 5);
+  ctx.fillRect(monster.x + 15, monster.y + 5, 5, 5);
+}
+
+function gameLoop() {
+  update();
+  draw();
+  requestAnimationFrame(gameLoop);
+}
+
+gameLoop();
+</script>
+</body>
+</html>
+```
